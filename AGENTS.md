@@ -6,7 +6,7 @@ This repository is a static snapshot of a WordPress site. `index.html` is the ho
 
 ## Build, Test, and Development Commands
 
-No build or package installation is required. From the repository root, run `python3 -m http.server 8000` and open `http://localhost:8000/` or `/albums/`. Run `python3 scripts/crawl_site.py` to refresh sitemap pages and archive pagination. Run `node --check assets/wp-content/themes/cnjr/assets/js/main.js` to check JavaScript syntax. Images and language variants still use the live WordPress site and require network access.
+No build or package installation is required. From the repository root, run `python3 -m http.server 8000` and open `http://localhost:8000/` or `/albums/`. Run `python3 scripts/crawl_site.py` to refresh sitemap pages and archive pagination; it also localizes links to mirrored pages. Run `node --check assets/wp-content/themes/cnjr/assets/js/main.js` to check JavaScript syntax. Images, language variants, and full search results still use the live WordPress site and require network access.
 
 ## Coding Style & Naming Conventions
 

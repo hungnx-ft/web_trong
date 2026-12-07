@@ -10,6 +10,8 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 HOST = "chaunguyenjrstudio.com"
 HREF = re.compile(r"(?P<prefix>\bhref\s*=\s*)(?P<quote>['\"])(?P<url>.*?)(?P=quote)", re.I | re.S)
+SNAPSHOT_SRC = re.compile(r"((?:/|\.\./)?assets/snapshot\.js)(?:\?[^\"']*)?")
+THEME_SRC = re.compile(r"((?:/|\.\./)?assets/wp-content/themes/cnjr/assets/js/main\.js)(?:\?[^\"']*)?")
 
 
 def local_url(raw):
@@ -40,6 +42,8 @@ def localize():
             return match.group("prefix") + match.group("quote") + target + match.group("quote")
 
         updated = HREF.sub(replace, original)
+        updated = SNAPSHOT_SRC.sub(r"\1?v=local-links-1", updated)
+        updated = THEME_SRC.sub(r"\1?v=local-links-1", updated)
         if updated != original:
             file.write_text(updated)
             html_count += 1
