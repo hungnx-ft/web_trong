@@ -8,10 +8,15 @@
 	var T = CFG.i18n || {};
 	// REST responses carry Vietnamese permalinks; in English prefix them with /en/
 	function langUrl(url) {
-		if (!CFG.lang || CFG.lang === 'vi' || !url || url.indexOf(CFG.home) !== 0) return url;
-		var rest = url.slice(CFG.home.length);
-		if (/^(en|zh|ja|ko)(\/|$|\?)/.test(rest) || /^wp-/.test(rest)) return url;
-		return CFG.home + CFG.lang + '/' + rest;
+		if (!url) return url;
+		if (CFG.lang && CFG.lang !== 'vi' && url.indexOf(CFG.home) === 0) {
+			var rest = url.slice(CFG.home.length);
+			if (!/^(en|zh|ja|ko)(\/|$|\?)/.test(rest) && !/^wp-/.test(rest)) url = CFG.home + CFG.lang + '/' + rest;
+		}
+		if (url.indexOf(CFG.home) === 0 && new URL(CFG.home, location.href).origin !== location.origin) {
+			return '/' + url.slice(CFG.home.length);
+		}
+		return url;
 	}
 	function api(path) {
         if (window.CNJR_SNAPSHOT) {
