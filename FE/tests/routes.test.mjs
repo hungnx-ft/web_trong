@@ -9,7 +9,7 @@ const index = JSON.parse(readFileSync(join(root, 'content/index.json'), 'utf8'))
 const styles = JSON.parse(readFileSync(join(root, 'content/styles.json'), 'utf8'))
 
 test('every Vietnamese route has a unique content record', () => {
-  assert.equal(routes.length, 64)
+  assert.equal(routes.length, 63)
   assert.equal(new Set(routes).size, routes.length)
   for (const route of routes) {
     const key = index[route]
@@ -65,5 +65,7 @@ test('only sample albums are published', () => {
     for (const album of group.items) assert.ok(index[album.url], `unpublished album: ${album.url}`)
   }
   assert.ok(!index['/beauty/dieu-anh-2/'])
+  assert.ok(!index['/category/video/'])
+  assert.ok(redirects.includes('/category/video/ /albums/ 302\n'))
   assert.ok(redirects.includes('/beauty/dieu-anh-2/ /category/beauty/ 302\n'))
 })

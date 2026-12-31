@@ -200,6 +200,7 @@
 /category/tet/page/2/ /category/tet/ 302
 /category/tet/page/3/ /category/tet/ 302
 /category/trending/page/2/ /category/trending/ 302
+/category/video/ /albums/ 302
 /category/viral/page/2/ /category/viral/ 302
 /category/viral/page/3/ /category/viral/ 302
 /couple/ha-tran/ /category/couple/ 302
@@ -588,7 +589,7 @@
 /trending/tham-nguyen/ /category/trending/ 302
 /trending/uyen-phan/ /category/trending/ 302
 /trending-page/ /category/trending/ 301
-/video/tiktok/ /category/video/ 302
+/video/tiktok/ /albums/ 302
 /viral/bmc/ /category/viral/ 302
 /viral/cu-tra/ /category/viral/ 302
 /viral/hanna/ /category/viral/ 302

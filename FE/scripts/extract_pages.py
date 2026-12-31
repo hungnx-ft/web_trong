@@ -147,9 +147,9 @@ def is_published(route):
     if album:
         return album in sample_albums()
     page = PAGE_ROUTE.match(route)
-    if not page:
+    if not page and not route.startswith("/category/"):
         return True
-    if int(page.group(2)) > MAX_PAGES:
+    if page and int(page.group(2)) > MAX_PAGES:
         return False
     source = raw_source(route)
     return any(f'href="{album}"' in source for album in sample_albums())
@@ -161,10 +161,14 @@ def redirect_for(route):
         return EXCLUDED_ROUTES[route], 301
     # Temporary, because these paths may return with new content.
     if album_for(route):
-        category = f"/category/{route.split('/')[1]}/"
-        return category if (ROOT / category.strip("/")).is_dir() else "/albums/", 302
-    listing = PAGE_ROUTE.match(route).group(1)
-    return EXCLUDED_ROUTES.get(listing, listing), 302
+        listing = f"/category/{route.split('/')[1]}/"
+    else:
+        page = PAGE_ROUTE.match(route)
+        listing = page.group(1) if page else route
+    if listing in EXCLUDED_ROUTES:
+        return EXCLUDED_ROUTES[listing], 302
+    exists = (ROOT / listing.strip("/")).is_dir()
+    return listing if exists and is_published(listing) else "/albums/", 302
 
 
 def remove_grid_items(source):

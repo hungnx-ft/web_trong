@@ -1,6 +1,6 @@
 # Nuxt Frontend
 
-This is the Nuxt/Vue 3 frontend for the checked-in Chau Nguyen JR Studio snapshot. It prerenders 64 Vietnamese routes, including 34 sample albums that stand in until new content arrives; no backend is required. The original HTML remains at the repository root as the migration source.
+This is the Nuxt/Vue 3 frontend for the checked-in Chau Nguyen JR Studio snapshot. It prerenders 63 Vietnamese routes, including 34 sample albums that stand in until new content arrives; no backend is required. The original HTML remains at the repository root as the migration source.
 
 ## Local development
 
@@ -29,7 +29,7 @@ npm run preview
 Constants in `scripts/extract_pages.py` select which source pages are published:
 
 - `EXCLUDED_LANGUAGES`: skips translated pages.
-- `ALBUMS_PER_CATEGORY` and `EXTRA_ALBUMS`: choose the sample albums. Cards, home tabs, and search show only these albums.
+- `ALBUMS_PER_CATEGORY` and `EXTRA_ALBUMS`: choose the sample albums. Cards, home tabs, and search show only these albums, and categories without any are skipped.
 - `MAX_PAGES`: limits listings to two pages; a second page without sample albums is skipped.
 - `EXCLUDED_ROUTES`: drops redundant WordPress pages and duplicate category landing pages.
 
