@@ -1,0 +1,3 @@
+<template>
+  <SnapshotPage />
+</template>

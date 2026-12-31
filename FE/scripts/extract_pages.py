@@ -1,0 +1,180 @@
+"""Extract the checked-in WordPress snapshot into Nuxt route data."""
+
+from collections import Counter
+from hashlib import sha1, sha256
+from html import unescape
+from html.parser import HTMLParser
+from pathlib import Path
+import json
+import re
+import shutil
+from xml.sax.saxutils import escape as xml_escape
+
+
+ROOT = Path(__file__).resolve().parents[2]
+FE = ROOT / "FE"
+CONTENT = FE / "content"
+PAGES = CONTENT / "pages"
+TAG = lambda name: re.compile(rf"<{name}\b[^>]*>.*?</{name}>", re.I | re.S)
+SCRIPT = re.compile(r"<script\b[^>]*>.*?</script\s*>|<script\b[^>]*/>", re.I | re.S)
+HEAD = TAG("head")
+BODY = TAG("body")
+STYLE = re.compile(r"<style\b[^>]*>(.*?)</style\s*>", re.I | re.S)
+BODY_OPEN = re.compile(r"<body\b([^>]*)>", re.I | re.S)
+HTML_OPEN = re.compile(r"<html\b([^>]*)>", re.I | re.S)
+CLASS = re.compile(r"\bclass\s*=\s*(['\"])(.*?)\1", re.I | re.S)
+LANG = re.compile(r"\blang\s*=\s*(['\"])(.*?)\1", re.I | re.S)
+
+
+class HeadParser(HTMLParser):
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.meta = []
+        self.links = []
+        self.title = ""
+        self.in_title = False
+
+    def handle_starttag(self, tag, attrs):
+        data = {key: value for key, value in attrs if value is not None}
+        if tag == "title":
+            self.in_title = True
+        elif tag == "meta" and not ("charset" in data or data.get("name") == "viewport"):
+            self.meta.append(data)
+        elif tag == "link" and data.get("rel") not in {"modulepreload", "preconnect", "dns-prefetch"}:
+            href = data.get("href", "")
+            if href.startswith("assets/"):
+                data["href"] = "/" + href
+            self.links.append(data)
+
+    def handle_endtag(self, tag):
+        if tag == "title":
+            self.in_title = False
+
+    def handle_data(self, data):
+        if self.in_title:
+            self.title += data
+
+
+class TagParser(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.attrs = {}
+
+    def handle_starttag(self, tag, attrs):
+        self.attrs = {key: value if value is not None else "" for key, value in attrs}
+
+
+def route_for(file):
+    parent = file.relative_to(ROOT).parent
+    return "/" if parent == Path(".") else "/" + parent.as_posix() + "/"
+
+
+def extract(file, styles):
+    source = file.read_text(errors="replace")
+    head_match = HEAD.search(source)
+    body_match = BODY.search(source)
+    if not head_match or not body_match:
+        raise ValueError(f"Missing head or body: {file}")
+    head = head_match.group()
+    body = body_match.group()
+    parser = HeadParser()
+    parser.feed(head)
+    scripts = []
+    for match in SCRIPT.finditer(source):
+        tag = TagParser()
+        tag.feed(match.group().split(">", 1)[0] + ">")
+        attrs = tag.attrs
+        script_type = attrs.get("type", "")
+        if script_type != "application/ld+json" and not (match.start() < body_match.start() and "cnjr-theme" in match.group()):
+            continue
+        if attrs.get("src", "").startswith("assets/"):
+            attrs["src"] = "/" + attrs["src"]
+        if "src" not in attrs:
+            attrs["innerHTML"] = match.group().split(">", 1)[1].rsplit("</script", 1)[0]
+        attrs["tagPosition"] = "head" if match.start() < body_match.start() else "bodyClose"
+        scripts.append(attrs)
+    style_ids = []
+    for match in STYLE.finditer(head):
+        css = match.group(1)
+        key = sha256(css.encode()).hexdigest()[:16]
+        styles[key] = css
+        style_ids.append(key)
+    body_open = BODY_OPEN.search(body)
+    html_open = HTML_OPEN.search(source)
+    body_class = CLASS.search(body_open.group(1)) if body_open else None
+    lang = LANG.search(html_open.group(1)) if html_open else None
+    inner = body[body.index(">") + 1:body.lower().rfind("</body>")]
+    inner = SCRIPT.sub("", inner)
+    # The original home page uses relative asset paths; Nuxt routes need root paths.
+    inner = re.sub(r'(?P<attr>\b(?:src|href|poster)\s*=\s*["\'])assets/', r'\g<attr>/assets/', inner, flags=re.I)
+    parts = []
+    for name in ("header", "main", "footer"):
+        match = TAG(name).search(inner)
+        if match:
+            parts.append((name, match.start(), match.end(), match.group()))
+    parts.sort(key=lambda item: item[1])
+    regions = {"before": "", "header": "", "main": "", "footer": "", "after": ""}
+    if parts:
+        regions["before"] = inner[:parts[0][1]]
+        for i, (name, _start, end, markup) in enumerate(parts):
+            regions[name] = markup
+            if i + 1 < len(parts):
+                regions[name] += inner[end:parts[i + 1][1]]
+        regions["after"] = inner[parts[-1][2]:]
+    else:
+        regions["main"] = inner
+    return {
+        "route": route_for(file),
+        "title": parser.title.strip(),
+        "lang": lang.group(2) if lang else "vi",
+        "bodyClass": body_class.group(2) if body_class else "",
+        "meta": parser.meta,
+        "links": parser.links,
+        "scripts": scripts,
+        "styles": style_ids,
+        **regions,
+    }
+
+
+def main():
+    files = sorted(p for p in ROOT.rglob("index.html") if FE not in p.parents and "assets" not in p.parts)
+    if len(files) != 1361:
+        raise ValueError(f"Expected 1,361 baseline pages; found {len(files)}")
+    PAGES.mkdir(parents=True, exist_ok=True)
+    for old in PAGES.glob("*.json"):
+        old.unlink()
+    styles = {}
+    routes = {}
+    indexable = []
+    kinds = Counter()
+    for file in files:
+        record = extract(file, styles)
+        route = record["route"]
+        key = sha1(route.encode()).hexdigest()[:16]
+        if route in routes:
+            raise ValueError(f"Duplicate route: {route}")
+        routes[route] = key
+        robots = next((meta.get("content", "") for meta in record["meta"] if meta.get("name", "").lower() == "robots"), "")
+        if "noindex" not in robots.lower():
+            indexable.append(route)
+        kinds["main" if "<main" in record["main"].lower() else "special"] += 1
+        (PAGES / f"{key}.json").write_text(json.dumps(record, ensure_ascii=False, separators=(",", ":")))
+    CONTENT.mkdir(exist_ok=True)
+    (CONTENT / "index.json").write_text(json.dumps(routes, ensure_ascii=False, indent=2) + "\n")
+    (CONTENT / "routes.json").write_text(json.dumps(list(routes), ensure_ascii=False, indent=2) + "\n")
+    (CONTENT / "styles.json").write_text(json.dumps(styles, ensure_ascii=False, separators=(",", ":")))
+    snapshot = (ROOT / "assets" / "snapshot.js").read_text().split("=", 1)[1].strip().rstrip(";")
+    (CONTENT / "snapshot.json").write_text(json.dumps(json.loads(snapshot), ensure_ascii=False, separators=(",", ":")))
+    public = FE / "public" / "assets"
+    shutil.copytree(ROOT / "assets", public, dirs_exist_ok=True, ignore=shutil.ignore_patterns(".DS_Store"))
+    origin = "https://chaunguyenjrstudio.com"
+    sitemap = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+    sitemap += "".join(f"  <url><loc>{xml_escape(origin + route)}</loc></url>\n" for route in indexable)
+    sitemap += "</urlset>\n"
+    (FE / "public" / "sitemap.xml").write_text(sitemap)
+    (FE / "public" / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {origin}/sitemap.xml\n")
+    print(f"Extracted {len(routes)} routes and {len(styles)} style blocks: {dict(kinds)}")
+
+
+if __name__ == "__main__":
+    main()

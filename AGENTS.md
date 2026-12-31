@@ -2,20 +2,20 @@
 
 ## Project Structure & Module Organization
 
-This repository is a static snapshot of a WordPress site. `index.html` is the home page; `albums/index.html`, `category/*/index.html`, and post directories contain crawled pages. `assets/snapshot.js` provides album and cover data to the front end. The custom theme code lives in `assets/wp-content/themes/cnjr/assets/js/main.js` and `assets/wp-content/themes/cnjr/assets/css/main.css`. Other files under `assets/wp-content/plugins/` and `assets/wp-includes/` are copied WordPress or plugin assets; avoid changing them for site-specific behavior. `scripts/crawl_site.py` refreshes sitemap pages and runs `scripts/localize_links.py` to connect mirrored pages. There is no test directory or build configuration.
+`FE/` is the Nuxt and Vue 3 frontend. Its `app/` directory contains pages and client interactions; `content/` holds the route manifest and extracted page records; `public/` holds copied local assets; `scripts/` contains extraction and audit tools. The 1,361 legacy `index.html` pages at the repository root are the source snapshot. `assets/` contains the original theme files and `assets/snapshot.js`. Avoid changing copied WordPress plugin files for frontend behavior.
 
 ## Build, Test, and Development Commands
 
-No build or package installation is required. From the repository root, run `python3 -m http.server 8000` and open `http://localhost:8000/` or `/albums/`. Run `python3 scripts/crawl_site.py` to refresh sitemap pages and archive pagination; it also localizes links to mirrored pages. Run `node --check assets/wp-content/themes/cnjr/assets/js/main.js` to check JavaScript syntax. Images, language variants, and full search results still use the live WordPress site and require network access.
+From `FE/`, run `npm ci` to install pinned dependencies and `npm run dev` to serve Nuxt. Run `npm run generate` to prerender the site into `.output/public/`, then `npm run preview` to inspect it. Run `npm run extract` only after changing source pages; it regenerates `content/`, copied assets, and the sitemap. `npm run audit` compares generated routes and links with the source snapshot.
 
 ## Coding Style & Naming Conventions
 
-Follow the existing plain HTML, CSS, and browser JavaScript style; do not add a framework for small changes. Keep theme selectors under the existing `cnjr-` naming pattern, use the current CSS custom properties for colors and typography, and preserve the page's responsive rules. Match nearby indentation and line endings when editing existing files. Keep `assets/snapshot.js` as data, with the `window.CNJR_SNAPSHOT` assignment intact.
+Use Vue single-file components and TypeScript for new frontend behavior. Keep browser-only code in client lifecycle hooks or composables. Follow existing `cnjr-` class names and CSS variables when preserving the theme. Use two-space indentation in `FE/` code. Keep external media and destination URLs unchanged unless a task explicitly changes them.
 
 ## Testing Guidelines
 
-There is no automated test framework or coverage target. After changes, run the JavaScript syntax check and inspect the page in a browser at desktop and mobile widths. Check navigation, theme switching, album filtering, image loading, and the browser console for errors when those areas are affected.
+Run `npm run typecheck`, `npm run lint`, `npm test`, `npm run generate`, `npm run audit`, and `npm run e2e` after frontend changes. Install Playwright browsers with `npx playwright install chromium webkit` before the first E2E run. The Node suite checks route records; the audit covers all 1,361 generated pages, local links, and external destinations. E2E tests exercise navigation, search, theme switching, albums, and galleries on desktop and mobile.
 
 ## Commit & Pull Request Guidelines
 
-This directory has no Git history, so no repository-specific commit convention can be verified. Use a short, imperative commit subject describing the change; include no attribution trailers. Pull requests should state what changed, how it was checked, and any dependence on remote assets. Include screenshots for visible UI changes and link a related issue when one exists.
+Existing commits use short subjects without a strict prefix. Use a short imperative subject supplied by the user, with no attribution trailers. Pull requests should describe the change, list verification commands, note remaining remote dependencies, and include screenshots for visible UI changes.
