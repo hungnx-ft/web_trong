@@ -7,7 +7,7 @@ from urllib.parse import urlsplit
 import json
 import re
 
-from extract_pages import EXCLUDED_LANGUAGES, is_extra_page, read_source
+from extract_pages import EXCLUDED_LANGUAGES, MAX_PAGES, PAGE_ROUTE, read_source
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -80,6 +80,11 @@ class PageLinks(HTMLParser):
             self.h1_text += data
         if self.in_main and data.strip():
             self.main_text.append(" ".join(data.split()))
+
+
+def is_extra_page(route):
+    match = PAGE_ROUTE.match(route)
+    return bool(match) and int(match.group(2)) > MAX_PAGES
 
 
 def parse(source):

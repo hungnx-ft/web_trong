@@ -14,7 +14,7 @@ Use Vue single-file components and TypeScript for new frontend behavior. Keep br
 
 ## Testing Guidelines
 
-Run `npm run typecheck`, `npm run lint`, `npm test`, `npm run generate`, `npm run audit`, and `npm run e2e` after frontend changes. Install Playwright browsers with `npx playwright install chromium webkit` before the first E2E run. The Node suite checks route records; the audit covers all 539 generated Vietnamese pages, local links, and external destinations. E2E tests exercise navigation, search, theme switching, albums, and galleries on desktop and mobile.
+Run `npm run typecheck`, `npm run lint`, `npm test`, `npm run generate`, `npm run audit`, and `npm run e2e` after frontend changes. Install Playwright browsers with `npx playwright install chromium webkit` before the first E2E run. The Node suite checks route records; the audit covers all 64 generated pages, local links, and external destinations. E2E tests exercise navigation, search, theme switching, albums, and galleries on desktop and mobile.
 
 ## Commit & Pull Request Guidelines
 

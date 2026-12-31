@@ -22,8 +22,7 @@ test('direct deep links, removed translations, and missing route', async ({ page
   await expect(page.locator('main')).toBeVisible()
   await expect(page.locator('.cnjr-lang')).toHaveCount(0)
 
-  const translated = await page.goto('/en/albums/', { waitUntil: 'domcontentloaded' })
-  expect(translated?.status()).toBe(404)
+  expect((await page.request.get('/en/albums/')).status()).toBe(404)
   const missing = await page.goto('/e2e-missing-route/', { waitUntil: 'domcontentloaded' })
   expect(missing?.status()).toBe(404)
 })

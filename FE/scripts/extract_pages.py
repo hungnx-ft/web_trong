@@ -1,6 +1,7 @@
 """Extract the checked-in WordPress snapshot into Nuxt route data."""
 
 from collections import Counter
+from functools import cache
 from hashlib import sha1, sha256
 from html import unescape
 from html.parser import HTMLParser
@@ -28,12 +29,50 @@ LANG = re.compile(r"\blang\s*=\s*(['\"])(.*?)\1", re.I | re.S)
 EXCLUDED_LANGUAGES = {"en", "zh", "ja", "ko"}
 LANGUAGE_SWITCHER = re.compile(r'<div class="cnjr-lang"[^>]*>.*?</div>', re.S)
 HREFLANG_LINK = re.compile(r"<link\b[^>]*\bhreflang\s*=[^>]*>\s*", re.I)
+# Redundant WordPress pages that are not published, with their redirect targets.
+EXCLUDED_ROUTES = {
+    "/7731-2/": "/",
+    "/albums/page/1/": "/albums/",
+    "/author/admin/": "/",
+    "/author/admin/page/2/": "/",
+    # Unlinked landing pages that duplicate category pages.
+    "/beauty-page/": "/category/beauty/",
+    "/birthday-page/": "/category/birthday/",
+    "/business-page/": "/category/business/",
+    "/business/": "/category/business/",
+    "/bw-page/": "/category/bw/",
+    "/couple-page/": "/category/couple/",
+    "/family-page/": "/category/family/",
+    "/holiday-page/": "/category/tet/",
+    "/kols-page/": "/category/kols/",
+    "/men-page/": "/category/men/",
+    "/muse-page/": "/category/muse/",
+    "/new-concept-page/": "/category/new-concept/",
+    "/portrait-page/": "/category/portrait/",
+    "/pregnancy-page/": "/category/pregnancy/",
+    "/sexy-page/": "/category/sexy/",
+    "/trending-page/": "/category/trending/",
+    "/viral-page/": "/category/viral/",
+    "/wedding-page/": "/category/wedding/",
+    "/xmas-page/": "/category/giang-sinh/",
+}
+# Only sample albums are published until new content arrives: the first cards of each category,
+# plus albums that demonstrate the gallery and its pagination.
+ALBUMS_PER_CATEGORY = 2
+EXTRA_ALBUMS = {"/couple/giang-nhan/", "/new-concept/elly-tran/"}
+LISTING_ROOTS = {"albums", "author", "category"}
+FIGURE_LINK = re.compile(r'<figure[^>]*><a href="(/[^"/]+/[^"/]+/)"')
+ALBUM_HREF = re.compile(r'href="(/[^"/]+/[^"/]+/)"')
+CARD = re.compile(r'<li class="wp-block-post [^>]*>.*?</li>|<a class="card"[^>]*>.*?</a>', re.S)
+GRID_ITEM = re.compile(r'<div class="[^"]*\brt-grid-item\b[^"]*"[^>]*>')
+DIV_TAG = re.compile(r"<div\b|</div>")
 # Listings publish only their first pages; later source pages stay in the repository.
 MAX_PAGES = 2
 PAGE_ROUTE = re.compile(r"^(.*/)page/(\d+)/$")
-PAGE_HREF = r"href=['\"][^'\"]*/page/(\d+)/['\"]"
+PAGE_HREF = r"href=['\"](/[^'\"]*/page/\d+/)['\"]"
 PAGE_LINK = re.compile(rf"<li><a\b[^>]*{PAGE_HREF}[^>]*>[^<]*</a></li>|<a\b[^>]*{PAGE_HREF}[^>]*>[^<]*</a>\s*|<link\b[^>]*{PAGE_HREF}[^>]*>\s*", re.I)
 PAGE_DOTS = re.compile(r'<span class="page-numbers dots">[^<]*</span>\s*')
+PAGER = re.compile(r'<nav class="pager.*?</nav>\s*', re.S)
 PAGE_TOTAL = re.compile(r"(data-total-pages=['\"]|Trang \d+ tr(?:ê|\\u00ea)n )(\d+)")
 
 
@@ -80,24 +119,90 @@ def route_for(file):
     return "/" if parent == Path(".") else "/" + parent.as_posix() + "/"
 
 
-def is_published(file):
-    return file.relative_to(ROOT).parts[0] not in EXCLUDED_LANGUAGES
+def raw_source(route):
+    return (ROOT / route.lstrip("/") / "index.html").read_text(errors="replace")
 
 
-def is_extra_page(route):
-    match = PAGE_ROUTE.match(route)
-    return bool(match) and int(match.group(2)) > MAX_PAGES
+@cache
+def sample_albums():
+    albums = set(EXTRA_ALBUMS)
+    for file in (ROOT / "category").glob("*/index.html"):
+        cards = dict.fromkeys(FIGURE_LINK.findall(file.read_text(errors="replace")))
+        albums.update(list(cards)[:ALBUMS_PER_CATEGORY])
+    return frozenset(albums)
+
+
+def album_for(route):
+    parts = route.strip("/").split("/")
+    if len(parts) < 2 or parts[0] in LISTING_ROOTS or parts[1] == "page":
+        return None
+    return f"/{parts[0]}/{parts[1]}/"
+
+
+@cache
+def is_published(route):
+    if route.split("/")[1] in EXCLUDED_LANGUAGES or route in EXCLUDED_ROUTES:
+        return False
+    album = album_for(route)
+    if album:
+        return album in sample_albums()
+    page = PAGE_ROUTE.match(route)
+    if not page:
+        return True
+    if int(page.group(2)) > MAX_PAGES:
+        return False
+    source = raw_source(route)
+    return any(f'href="{album}"' in source for album in sample_albums())
+
+
+def redirect_for(route):
+    """Return the target and status for a source route that is not published."""
+    if route in EXCLUDED_ROUTES:
+        return EXCLUDED_ROUTES[route], 301
+    # Temporary, because these paths may return with new content.
+    if album_for(route):
+        category = f"/category/{route.split('/')[1]}/"
+        return category if (ROOT / category.strip("/")).is_dir() else "/albums/", 302
+    listing = PAGE_ROUTE.match(route).group(1)
+    return EXCLUDED_ROUTES.get(listing, listing), 302
+
+
+def remove_grid_items(source):
+    """Remove plugin grid items, which are nested divs, for unpublished albums."""
+    output = []
+    position = 0
+    for match in GRID_ITEM.finditer(source):
+        depth = 0
+        for tag in DIV_TAG.finditer(source, match.start()):
+            depth += -1 if tag.group().startswith("</") else 1
+            if depth == 0:
+                break
+        link = ALBUM_HREF.search(source, match.start(), tag.end())
+        if link and not is_published(link.group(1)):
+            output.append(source[position:match.start()])
+            position = tag.end()
+    return "".join(output) + source[position:]
+
+
+def limit_albums(source):
+    def keep(match):
+        link = ALBUM_HREF.search(match.group())
+        return match.group() if not link or is_published(link.group(1)) else ""
+
+    return remove_grid_items(CARD.sub(keep, source))
 
 
 def limit_pagination(source):
-    source = PAGE_LINK.sub(lambda m: "" if int(next(filter(None, m.groups()))) > MAX_PAGES else m.group(), source)
+    source = PAGE_LINK.sub(lambda m: m.group() if is_published(next(filter(None, m.groups()))) else "", source)
     source = PAGE_DOTS.sub("", source)
+    source = PAGER.sub(lambda m: m.group() if "<a" in m.group() else "", source)
     return PAGE_TOTAL.sub(lambda m: m.group(1) + str(min(int(m.group(2)), MAX_PAGES)), source)
 
 
 def read_source(file):
-    source = file.read_text(errors="replace")
-    return limit_pagination(HREFLANG_LINK.sub("", LANGUAGE_SWITCHER.sub("", source)))
+    source = HREFLANG_LINK.sub("", LANGUAGE_SWITCHER.sub("", file.read_text(errors="replace")))
+    source = source.replace('href="/albums/page/1/"', 'href="/albums/"')
+    return limit_pagination(limit_albums(source))
 
 
 def extract(file, styles):
@@ -171,11 +276,11 @@ def main():
     files = sorted(p for p in ROOT.rglob("index.html") if FE not in p.parents and "assets" not in p.parts)
     if len(files) != 1361:
         raise ValueError(f"Expected 1,361 baseline pages; found {len(files)}")
-    files = [file for file in files if is_published(file)]
+    files = [file for file in files if file.relative_to(ROOT).parts[0] not in EXCLUDED_LANGUAGES]
     if len(files) != 677:
         raise ValueError(f"Expected 677 Vietnamese pages; found {len(files)}")
-    extra_pages = [route_for(file) for file in files if is_extra_page(route_for(file))]
-    files = [file for file in files if not is_extra_page(route_for(file))]
+    removed = [route_for(file) for file in files if not is_published(route_for(file))]
+    files = [file for file in files if is_published(route_for(file))]
     PAGES.mkdir(parents=True, exist_ok=True)
     for old in PAGES.glob("*.json"):
         old.unlink()
@@ -200,7 +305,10 @@ def main():
     (CONTENT / "routes.json").write_text(json.dumps(list(routes), ensure_ascii=False, indent=2) + "\n")
     (CONTENT / "styles.json").write_text(json.dumps(styles, ensure_ascii=False, separators=(",", ":")))
     snapshot = (ROOT / "assets" / "snapshot.js").read_text().split("=", 1)[1].strip().rstrip(";")
-    (CONTENT / "snapshot.json").write_text(json.dumps(json.loads(snapshot), ensure_ascii=False, separators=(",", ":")))
+    snapshot = json.loads(snapshot)
+    for group in snapshot["albums"].values():
+        group["items"] = [album for album in group["items"] if is_published(album["url"])]
+    (CONTENT / "snapshot.json").write_text(json.dumps(snapshot, ensure_ascii=False, separators=(",", ":")))
     public = FE / "public" / "assets"
     shutil.copytree(ROOT / "assets", public, dirs_exist_ok=True, ignore=shutil.ignore_patterns(".DS_Store"))
     origin = "https://chaunguyenjrstudio.com"
@@ -209,7 +317,10 @@ def main():
     sitemap += "</urlset>\n"
     (FE / "public" / "sitemap.xml").write_text(sitemap)
     (FE / "public" / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {origin}/sitemap.xml\n")
-    redirects = "".join(f"{route} {PAGE_ROUTE.match(route).group(1)} 301\n" for route in extra_pages)
+    redirects = ""
+    for route in removed:
+        target, status = redirect_for(route)
+        redirects += f"{route} {target} {status}\n"
     redirects += "".join(f"/{lang} / 301\n/{lang}/* /:splat 301\n" for lang in sorted(EXCLUDED_LANGUAGES))
     (FE / "public" / "_redirects").write_text(redirects)
     print(f"Extracted {len(routes)} routes and {len(styles)} style blocks: {dict(kinds)}")

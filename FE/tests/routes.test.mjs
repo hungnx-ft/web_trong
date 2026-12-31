@@ -9,7 +9,7 @@ const index = JSON.parse(readFileSync(join(root, 'content/index.json'), 'utf8'))
 const styles = JSON.parse(readFileSync(join(root, 'content/styles.json'), 'utf8'))
 
 test('every Vietnamese route has a unique content record', () => {
-  assert.equal(routes.length, 539)
+  assert.equal(routes.length, 64)
   assert.equal(new Set(routes).size, routes.length)
   for (const route of routes) {
     const key = index[route]
@@ -26,7 +26,7 @@ test('every Vietnamese route has a unique content record', () => {
 })
 
 test('representative page types are present', () => {
-  for (const route of ['/', '/albums/', '/albums/page/2/', '/category/new-concept/', '/new-concept/elly-tran/', '/couple/giang-nhan/nggallery/page/2/', '/author/admin/', '/bang-gia/']) {
+  for (const route of ['/', '/albums/', '/albums/page/2/', '/category/new-concept/', '/new-concept/elly-tran/', '/couple/giang-nhan/nggallery/page/2/', '/bang-gia/']) {
     assert.ok(index[route], `missing route: ${route}`)
   }
 })
@@ -42,6 +42,28 @@ test('translated routes are excluded and redirected', () => {
 test('listings stop at page 2 and later pages are redirected', () => {
   const redirects = readFileSync(join(root, 'public/_redirects'), 'utf8')
   assert.ok(!routes.some(route => Number(route.match(/\/page\/(\d+)\/$/)?.[1]) > 2))
-  assert.ok(redirects.includes('/albums/page/3/ /albums/ 301\n'))
-  assert.ok(redirects.includes('/category/new-concept/page/25/ /category/new-concept/ 301\n'))
+  assert.ok(redirects.includes('/albums/page/3/ /albums/ 302\n'))
+  assert.ok(redirects.includes('/category/new-concept/page/25/ /category/new-concept/ 302\n'))
+})
+
+test('redundant pages are excluded and every redirect target exists', () => {
+  const redirects = readFileSync(join(root, 'public/_redirects'), 'utf8').trim().split('\n').map(line => line.split(' '))
+  for (const route of ['/7731-2/', '/albums/page/1/', '/author/admin/', '/author/admin/page/2/', '/beauty-page/', '/holiday-page/', '/business/']) {
+    assert.ok(!index[route], `redundant route found: ${route}`)
+    assert.ok(redirects.some(([from]) => from === route), `missing redirect: ${route}`)
+  }
+  for (const [from, target] of redirects) {
+    assert.ok(target === '/:splat' || index[target], `broken redirect: ${from} -> ${target}`)
+  }
+})
+
+test('only sample albums are published', () => {
+  const snapshot = JSON.parse(readFileSync(join(root, 'content/snapshot.json'), 'utf8'))
+  const redirects = readFileSync(join(root, 'public/_redirects'), 'utf8')
+  for (const [category, group] of Object.entries(snapshot.albums)) {
+    assert.ok(group.items.length, `empty home tab: ${category}`)
+    for (const album of group.items) assert.ok(index[album.url], `unpublished album: ${album.url}`)
+  }
+  assert.ok(!index['/beauty/dieu-anh-2/'])
+  assert.ok(redirects.includes('/beauty/dieu-anh-2/ /category/beauty/ 302\n'))
 })
