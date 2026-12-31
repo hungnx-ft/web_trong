@@ -5,11 +5,18 @@ from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import urlsplit
 import json
+import re
+
+from extract_pages import EXCLUDED_LANGUAGES, is_extra_page, read_source
 
 
 ROOT = Path(__file__).resolve().parents[2]
 FE = ROOT / "FE"
 OUTPUT = FE / ".output" / "public"
+LANGUAGE_REMNANT = re.compile(
+    r'cnjr-lang|<link\b[^>]*\bhreflang|href="(?:https://chaunguyenjrstudio\.com)?/(?:' + "|".join(sorted(EXCLUDED_LANGUAGES)) + r')[/"]',
+    re.I,
+)
 
 
 class PageLinks(HTMLParser):
@@ -75,9 +82,9 @@ class PageLinks(HTMLParser):
             self.main_text.append(" ".join(data.split()))
 
 
-def parse(path):
+def parse(source):
     result = PageLinks()
-    result.feed(path.read_text(errors="replace"))
+    result.feed(source)
     return result
 
 
@@ -87,6 +94,8 @@ def main():
     changed = []
     changed_metadata = []
     broken = Counter()
+    extra_pages = [route for route in routes if is_extra_page(route)]
+    languages = [f"/{lang}/" for lang in sorted(EXCLUDED_LANGUAGES) if (OUTPUT / lang).exists()]
     for route in routes:
         relative = route.lstrip("/")
         original = ROOT / relative / "index.html"
@@ -94,21 +103,26 @@ def main():
         if not generated.is_file():
             missing.append(route)
             continue
-        old = parse(original)
-        new = parse(generated)
+        html = generated.read_text(errors="replace")
+        old = parse(read_source(original))
+        new = parse(html)
+        if LANGUAGE_REMNANT.search(html):
+            languages.append(route)
         if old.external != new.external:
             changed.append(route)
         if old.metadata != new.metadata or old.headings != new.headings or old.main_text != new.main_text:
             changed_metadata.append(route)
+        if any(is_extra_page(urlsplit(link[-1]).path) for link in [*new.internal, *new.external]):
+            extra_pages.append(route)
         for (_, _, path), count in new.internal.items():
             target = OUTPUT / path.lstrip("/")
             if path and not (target.is_file() or (target / "index.html").is_file()):
                 broken[path] += count
-    print(f"Routes: {len(routes)}; missing output: {len(missing)}; changed external destinations: {len(changed)}; changed metadata/headings: {len(changed_metadata)}; unresolved local routes: {len(broken)}")
-    for label, items in (("MISSING", missing), ("EXTERNAL CHANGED", changed), ("METADATA CHANGED", changed_metadata), ("UNRESOLVED", list(broken))):
+    print(f"Routes: {len(routes)}; missing output: {len(missing)}; changed external destinations: {len(changed)}; changed metadata/headings: {len(changed_metadata)}; unresolved local routes: {len(broken)}; translated remnants: {len(languages)}; extra pagination: {len(extra_pages)}")
+    for label, items in (("MISSING", missing), ("EXTERNAL CHANGED", changed), ("METADATA CHANGED", changed_metadata), ("UNRESOLVED", list(broken)), ("TRANSLATED REMNANT", languages), ("EXTRA PAGINATION", extra_pages)):
         for item in items[:30]:
             print(label, item)
-    if missing or changed or changed_metadata or broken:
+    if missing or changed or changed_metadata or broken or languages or extra_pages:
         raise SystemExit(1)
 
 

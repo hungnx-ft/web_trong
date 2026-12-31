@@ -1,18 +1,16 @@
 import snapshot from '../../content/snapshot.json'
-import pageIndex from '../../content/index.json'
 
 type Picture = { src: string, srcset?: string, alt?: string }
 type Album = { id: number, title: string, url: string, cat: string, img: Picture }
 type Cover = { slug: string, img: Picture }
 
 const data = snapshot as { covers: Cover[], albums: Record<string, { items: Album[] }> }
-const routes = pageIndex as Record<string, string>
 
 function escapeHtml(value: string) {
   return value.replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char] || char)
 }
 
-export function useSnapshotInteractions(root: HTMLElement, lang: string) {
+export function useSnapshotInteractions(root: HTMLElement) {
   const cleanups: (() => void)[] = []
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
   const $ = <T extends Element = Element>(selector: string, scope: ParentNode = root) => scope.querySelector<T>(selector)
@@ -28,11 +26,6 @@ export function useSnapshotInteractions(root: HTMLElement, lang: string) {
   const interval = (callback: () => void, ms: number) => {
     const id = window.setInterval(callback, ms)
     cleanups.push(() => clearInterval(id))
-  }
-  const localUrl = (url: string) => {
-    if (lang === 'vi' || !url.startsWith('/')) return url
-    const translated = `/${lang}${url}`
-    return routes[translated] ? translated : `https://chaunguyenjrstudio.com${translated}`
   }
 
   const loader = $<HTMLElement>('#cnjrLoader')
@@ -59,19 +52,6 @@ export function useSnapshotInteractions(root: HTMLElement, lang: string) {
     else document.documentElement.setAttribute('data-theme', 'light')
     try { localStorage.setItem('cnjr-theme', light ? 'dark' : 'light') } catch { /* storage may be disabled */ }
   }))
-
-  const languages = $<HTMLElement>('.cnjr-lang')
-  const currentLanguage = languages && $('a.on', languages)
-  if (languages && currentLanguage) {
-    listen(currentLanguage, 'click', event => {
-      if (window.innerWidth > 820) return
-      event.preventDefault()
-      languages.classList.toggle('open')
-    })
-    listen(document, 'click', event => {
-      if (!languages.contains(event.target as Node)) languages.classList.remove('open')
-    })
-  }
 
   const menu = $<HTMLElement>('.wp-block-navigation__responsive-container')
   const menuOpen = $('.wp-block-navigation__responsive-container-open')
@@ -212,7 +192,7 @@ export function useSnapshotInteractions(root: HTMLElement, lang: string) {
   const makeCard = (album: Album, showCategory: boolean) => {
     const srcset = album.img.srcset ? ` srcset="${escapeHtml(album.img.srcset)}" sizes="(max-width:600px) 50vw, 320px"` : ''
     const category = showCategory ? `<em>${escapeHtml(album.cat)}</em>` : ''
-    return `<a class="card" href="${escapeHtml(localUrl(album.url))}"><img src="${escapeHtml(album.img.src)}"${srcset} alt="${escapeHtml(album.img.alt || '')}" loading="lazy" decoding="async"><div class="meta">${category}<h3>${escapeHtml(album.title)}</h3></div></a>`
+    return `<a class="card" href="${escapeHtml(album.url)}"><img src="${escapeHtml(album.img.src)}"${srcset} alt="${escapeHtml(album.img.alt || '')}" loading="lazy" decoding="async"><div class="meta">${category}<h3>${escapeHtml(album.title)}</h3></div></a>`
   }
   const albums = $('.cnjr-albums')
   if (albums) {

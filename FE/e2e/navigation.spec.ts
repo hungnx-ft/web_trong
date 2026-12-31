@@ -5,6 +5,8 @@ test('album pagination and category links stay on the mirror', async ({ page }) 
   await page.locator('a[href="/albums/page/2/"]').first().click()
   await expect(page).toHaveURL(/\/albums\/page\/2\/$/)
   await expect(page.locator('main')).toBeVisible()
+  await expect(page.locator('.pager .page-numbers')).toHaveText(['1', '2'])
+  await expect(page.locator('.pager .wp-block-query-pagination-next')).toHaveCount(0)
 
   await openPage(page, '/category/new-concept/')
   const post = page.locator('main figure a[href^="/"]').first()
@@ -14,20 +16,20 @@ test('album pagination and category links stay on the mirror', async ({ page }) 
   await expect(page.locator('main')).toBeVisible()
 })
 
-test('direct deep links, translations, and missing route', async ({ page }) => {
-  await openPage(page, '/en/couple/giang-nhan/nggallery/page/2/')
-  await expect(page.locator('html')).toHaveAttribute('lang', /en/i)
+test('direct deep links, removed translations, and missing route', async ({ page }) => {
+  await openPage(page, '/couple/giang-nhan/nggallery/page/2/')
+  await expect(page.locator('html')).toHaveAttribute('lang', /^vi/i)
   await expect(page.locator('main')).toBeVisible()
+  await expect(page.locator('.cnjr-lang')).toHaveCount(0)
 
-  await openPage(page, '/en/albums/page/2/')
-  await expect(page.locator('html')).toHaveAttribute('lang', /en/i)
+  const translated = await page.goto('/en/albums/', { waitUntil: 'domcontentloaded' })
+  expect(translated?.status()).toBe(404)
   const missing = await page.goto('/e2e-missing-route/', { waitUntil: 'domcontentloaded' })
   expect(missing?.status()).toBe(404)
 })
 
 test('external destinations remain unchanged', async ({ page }) => {
   await openPage(page, '/')
-  await expect(page.locator('.cnjr-lang a[href="https://chaunguyenjrstudio.com/en/"]')).toHaveCount(1)
   await expect(page.locator('a[href="https://zalo.me/0948190585"]').first()).toHaveAttribute('href', 'https://zalo.me/0948190585')
   await expect(page.locator('.cnjr-search form')).toHaveAttribute('action', 'https://chaunguyenjrstudio.com/')
 })

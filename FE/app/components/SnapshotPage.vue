@@ -42,7 +42,7 @@ const root = ref<HTMLElement | null>(null)
 let dispose: (() => void) | undefined
 
 onMounted(() => {
-  if (root.value && page.value) dispose = useSnapshotInteractions(root.value, page.value.lang)
+  if (root.value && page.value) dispose = useSnapshotInteractions(root.value)
 })
 onBeforeUnmount(() => dispose?.())
 

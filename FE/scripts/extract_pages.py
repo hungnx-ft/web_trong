@@ -24,6 +24,17 @@ BODY_OPEN = re.compile(r"<body\b([^>]*)>", re.I | re.S)
 HTML_OPEN = re.compile(r"<html\b([^>]*)>", re.I | re.S)
 CLASS = re.compile(r"\bclass\s*=\s*(['\"])(.*?)\1", re.I | re.S)
 LANG = re.compile(r"\blang\s*=\s*(['\"])(.*?)\1", re.I | re.S)
+# Only Vietnamese is published; translated source pages stay in the repository.
+EXCLUDED_LANGUAGES = {"en", "zh", "ja", "ko"}
+LANGUAGE_SWITCHER = re.compile(r'<div class="cnjr-lang"[^>]*>.*?</div>', re.S)
+HREFLANG_LINK = re.compile(r"<link\b[^>]*\bhreflang\s*=[^>]*>\s*", re.I)
+# Listings publish only their first pages; later source pages stay in the repository.
+MAX_PAGES = 2
+PAGE_ROUTE = re.compile(r"^(.*/)page/(\d+)/$")
+PAGE_HREF = r"href=['\"][^'\"]*/page/(\d+)/['\"]"
+PAGE_LINK = re.compile(rf"<li><a\b[^>]*{PAGE_HREF}[^>]*>[^<]*</a></li>|<a\b[^>]*{PAGE_HREF}[^>]*>[^<]*</a>\s*|<link\b[^>]*{PAGE_HREF}[^>]*>\s*", re.I)
+PAGE_DOTS = re.compile(r'<span class="page-numbers dots">[^<]*</span>\s*')
+PAGE_TOTAL = re.compile(r"(data-total-pages=['\"]|Trang \d+ tr(?:ê|\\u00ea)n )(\d+)")
 
 
 class HeadParser(HTMLParser):
@@ -69,8 +80,28 @@ def route_for(file):
     return "/" if parent == Path(".") else "/" + parent.as_posix() + "/"
 
 
-def extract(file, styles):
+def is_published(file):
+    return file.relative_to(ROOT).parts[0] not in EXCLUDED_LANGUAGES
+
+
+def is_extra_page(route):
+    match = PAGE_ROUTE.match(route)
+    return bool(match) and int(match.group(2)) > MAX_PAGES
+
+
+def limit_pagination(source):
+    source = PAGE_LINK.sub(lambda m: "" if int(next(filter(None, m.groups()))) > MAX_PAGES else m.group(), source)
+    source = PAGE_DOTS.sub("", source)
+    return PAGE_TOTAL.sub(lambda m: m.group(1) + str(min(int(m.group(2)), MAX_PAGES)), source)
+
+
+def read_source(file):
     source = file.read_text(errors="replace")
+    return limit_pagination(HREFLANG_LINK.sub("", LANGUAGE_SWITCHER.sub("", source)))
+
+
+def extract(file, styles):
+    source = read_source(file)
     head_match = HEAD.search(source)
     body_match = BODY.search(source)
     if not head_match or not body_match:
@@ -140,6 +171,11 @@ def main():
     files = sorted(p for p in ROOT.rglob("index.html") if FE not in p.parents and "assets" not in p.parts)
     if len(files) != 1361:
         raise ValueError(f"Expected 1,361 baseline pages; found {len(files)}")
+    files = [file for file in files if is_published(file)]
+    if len(files) != 677:
+        raise ValueError(f"Expected 677 Vietnamese pages; found {len(files)}")
+    extra_pages = [route_for(file) for file in files if is_extra_page(route_for(file))]
+    files = [file for file in files if not is_extra_page(route_for(file))]
     PAGES.mkdir(parents=True, exist_ok=True)
     for old in PAGES.glob("*.json"):
         old.unlink()
@@ -173,6 +209,9 @@ def main():
     sitemap += "</urlset>\n"
     (FE / "public" / "sitemap.xml").write_text(sitemap)
     (FE / "public" / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {origin}/sitemap.xml\n")
+    redirects = "".join(f"{route} {PAGE_ROUTE.match(route).group(1)} 301\n" for route in extra_pages)
+    redirects += "".join(f"/{lang} / 301\n/{lang}/* /:splat 301\n" for lang in sorted(EXCLUDED_LANGUAGES))
+    (FE / "public" / "_redirects").write_text(redirects)
     print(f"Extracted {len(routes)} routes and {len(styles)} style blocks: {dict(kinds)}")
 
 

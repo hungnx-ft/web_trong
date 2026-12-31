@@ -1,6 +1,6 @@
 # Nuxt Frontend
 
-This is the Nuxt/Vue 3 frontend for the checked-in Chau Nguyen JR Studio snapshot. It prerenders all 1,361 recorded routes; no backend is required. The original HTML remains at the repository root as the migration source.
+This is the Nuxt/Vue 3 frontend for the checked-in Chau Nguyen JR Studio snapshot. It prerenders 539 Vietnamese routes; no backend is required. The 684 English, Chinese, Japanese, and Korean source pages are excluded by `EXCLUDED_LANGUAGES` in `scripts/extract_pages.py`, and listings stop at `MAX_PAGES` (2), which excludes 138 later pages. The original HTML remains at the repository root as the migration source.
 
 ## Local development
 
@@ -22,7 +22,7 @@ npm run audit
 npm run preview
 ```
 
-`npm run extract` regenerates `content/`, local copied assets, `sitemap.xml`, and `robots.txt` from the repository's static pages. Run it only when those source pages change, then review the generated diff. Route data contains trusted markup extracted from the local snapshot; do not import untrusted HTML into it.
+`npm run extract` regenerates `content/`, local copied assets, `sitemap.xml`, `robots.txt`, and `_redirects` from the repository's static pages. Run it only when those source pages change, then review the generated diff. Route data contains trusted markup extracted from the local snapshot; do not import untrusted HTML into it.
 
 ## Structure and deployment
 
@@ -31,4 +31,6 @@ npm run preview
 - `scripts/` extracts content and compares the generated output with the source.
 - `public/assets/` contains the small set of copied local CSS, JavaScript, and icons.
 
-Deploy `.output/public/` to a static host that serves directory `index.html` files and returns the generated `404.html` for unknown paths. Images, some stylesheets, social destinations, language links without local pages, and the search form still use external URLs. The `audit` command checks route coverage, local links, and external destinations against the source snapshot.
+Deploy `.output/public/` to a static host that serves directory `index.html` files and returns the generated `404.html` for unknown paths. Images, some stylesheets, social destinations, and the search form still use external URLs. `public/_redirects` sends old translated URLs to their Vietnamese paths and removed listing pages to page 1; it uses the Cloudflare format, and the local preview server ignores it.
+
+The `audit` command checks route coverage, local links, and external destinations against the source snapshot.
