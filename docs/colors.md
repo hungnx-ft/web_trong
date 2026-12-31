@@ -1,6 +1,6 @@
 # Color System
 
-The source of truth is `FE/public/assets/wp-content/themes/cnjr/assets/css/main.css`; frontend overrides live in `FE/app/assets/css/site.css`. Dark is the default theme. The light palette applies when `<html data-theme="light">` is set.
+The source of truth is `FE/app/assets/css/theme.css`. Dark is the default theme. The light palette applies when `<html data-theme="light">` is set.
 
 ## Theme tokens
 
@@ -22,8 +22,8 @@ The source of truth is `FE/public/assets/wp-content/themes/cnjr/assets/css/main.
 
 ## Fixed colors and contextual accents
 
-Pricing and course cards set local `--pc`: default gold `#d2ac6e`, basic/lighting gold `#e2b96f`, couple pink `#ef8fa3`, birthday/coaching violet `#b291ec`, and family/zero course mint `#6fcdb6`. These colors do not change with the theme.
+Course cards set local `--pc`: default gold `#d2ac6e`, lighting gold `#e2b96f`, coaching violet `#b291ec`, and zero course mint `#6fcdb6`. These colors do not change with the theme.
 
-Photo sections retain fixed contrast colors in both themes: warm white `#f4eee4`, secondary cream `#d5cdc1`, gold `#e6c992`/`#d2ac6e`, dark ink `#121110`/`#1a1408`, and dark backdrop `#0f0e0d`. Other literal neutrals (`#000`, `#fff`, `#1f1c19`) support image backdrops, icons, and effects; `#3a2a12` tints the academy gradient. Photo veils use translucent black or near-black rather than theme tokens.
+Photo sections retain fixed contrast colors in both themes: warm white `#f4eee4`, secondary cream `#d5cdc1`, gold `#e6c992`/`#d2ac6e`, dark ink `#121110`/`#1a1408`, and dark backdrop `#0f0e0d`. Other literal neutrals (`#000`, `#fff`, `#1f1c19`) support image backdrops, icons, and effects; `#3a2a12` tints the academy gradient, and `#ef8fa3` tints the feedback section. Photo veils use translucent black or near-black rather than theme tokens.
 
 Use the theme tokens for new interface elements. Reserve fixed colors for photo overlays and the existing card accents so light and dark modes remain consistent.

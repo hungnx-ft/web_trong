@@ -1,6 +1,6 @@
 # Nuxt Frontend
 
-This is the Nuxt/Vue 3 frontend for Chau Nguyen JR Studio. It prerenders 63 Vietnamese routes, including 34 sample albums that stand in until new content arrives; no backend is required.
+This is the Nuxt/Vue 3 frontend for Chau Nguyen JR Studio. It prerenders every page from the JSON files in `content/`, currently 34 sample albums that stand in until new content arrives; no backend is required.
 
 ## Local development
 
@@ -24,23 +24,40 @@ npm run preview
 
 ## Content
 
-`content/` is the source of page content. To add or remove a route, update:
+| File | Contents |
+| --- | --- |
+| `content/albums/<slug>.json` | One album, published at `/album/<slug>/` |
+| `content/categories.json` | Categories in menu order; `hidden` keeps one out of the menu and home page |
+| `content/hero.json` | Home page slides |
+| `content/pricing.json` | Price list images |
 
-- `content/pages/<id>.json`: the page record (and the cards in listing page records), containing trusted markup; do not import untrusted HTML into it.
-- `content/index.json` and `content/routes.json`: the route-to-ID map and the prerender list.
-- `content/snapshot.json`: albums shown in the home tabs and search.
-- `public/sitemap.xml` and `public/_redirects`.
-- The route count in `tests/routes.test.mjs`.
+To publish an album, add its file and rebuild. Listings, home tabs, search, album counts, and related albums update from it.
 
-The original WordPress snapshot, including translated pages and all albums, is available in Git history at commit `bf49f58`.
+```json
+{
+  "title": "Khánh Ly",
+  "date": "2026-12-02",
+  "categories": ["new-concept", "tet"],
+  "cover": { "src": "https://example.com/cover.jpg" },
+  "images": [
+    { "src": "https://example.com/01.jpg", "thumb": "https://example.com/01-small.jpg", "width": 333, "height": 500 }
+  ]
+}
+```
+
+- The first category is the label shown on album cards. Every category must exist in `categories.json` and contain at least one album.
+- Albums are sorted by `date`, newest first, with 24 per listing page.
+- `srcset`, `thumb`, `width`, and `height` are optional; `width` and `height` prevent layout shifts while photos load.
+
+Other text lives in the page components under `app/`. The original WordPress snapshot is available in Git history at commit `bf49f58`.
 
 ## Structure and deployment
 
-- `app/` contains Nuxt pages and client interactions.
-- `content/` contains the route manifest, page records, styles, and album data.
+- `app/pages/`, `app/layouts/`, and `app/components/` contain the pages and interface.
+- `app/data/` loads, sorts, and searches the album data.
+- `app/assets/css/theme.css` contains all site styles.
 - `scripts/` contains the audit and the local preview server.
-- `public/assets/` contains the local theme and plugin CSS.
 
-Deploy `.output/public/` to a static host that serves directory `index.html` files and returns the generated `404.html` for unknown paths. Images, some stylesheets, social destinations, and the search form still use external URLs. `public/_redirects` sends every removed URL to its closest published page: 301 for translations and redundant pages, 302 for albums and listing pages that may return. It uses the Cloudflare format, and the local preview server ignores it.
+Deploy `.output/public/` to a static host that serves directory `index.html` files and returns the generated `404.html` for unknown paths. Images, fonts, social destinations, and the search form still use external URLs.
 
-The `audit` command checks that every route is generated and that local links resolve.
+The `audit` command checks that every album and category page is generated and that local links resolve.
