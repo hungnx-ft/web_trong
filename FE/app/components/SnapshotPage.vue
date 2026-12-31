@@ -61,7 +61,7 @@ useHead((() => {
 </script>
 
 <template>
-  <!-- Content is generated only from checked-in snapshot HTML. -->
+  <!-- Content comes only from the trusted records in content/. -->
   <!-- eslint-disable-next-line vue/no-v-html -->
   <div v-if="page" id="snapshot-root" ref="root" v-html="body" />
 </template>

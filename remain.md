@@ -7,5 +7,5 @@ Facebook, TikTok, Zalo, Messenger, and phone links are intentional external acti
 
 ## Nuxt Frontend
 
-- `FE/` now prerenders 63 Vietnamese routes, including 34 sample albums to be replaced with new content. Page content remains derived from the checked-in HTML snapshot; run `npm run extract` after source edits. A direct content editor or CMS would require a separate task.
+- `FE/` now prerenders 63 Vietnamese routes, including 34 sample albums to be replaced with new content. Page content lives in `FE/content/`; a content editor or CMS would require a separate task.
 - `npm audit` still reports nine moderate advisories in Nuxt's transitive build dependencies. The high-severity `tar` advisory is resolved by the pinned override; recheck the remaining advisories when upstream updates are available.

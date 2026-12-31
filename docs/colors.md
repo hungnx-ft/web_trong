@@ -1,6 +1,6 @@
 # Color System
 
-The source of truth is `assets/wp-content/themes/cnjr/assets/css/main.css`. Nuxt serves its identical copy from `FE/public/assets/wp-content/themes/cnjr/assets/css/main.css`; frontend overrides live in `FE/app/assets/css/site.css`. Dark is the default theme. The light palette applies when `<html data-theme="light">` is set.
+The source of truth is `FE/public/assets/wp-content/themes/cnjr/assets/css/main.css`; frontend overrides live in `FE/app/assets/css/site.css`. Dark is the default theme. The light palette applies when `<html data-theme="light">` is set.
 
 ## Theme tokens
 

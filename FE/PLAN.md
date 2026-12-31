@@ -4,7 +4,7 @@
 
 Replace the current static WordPress snapshot with a complete Nuxt and Vue 3 frontend. The baseline is the 1,361 existing `index.html` routes, including Vietnamese and translated pages, albums, archives, pagination, author pages, and gallery views. Preserve existing public paths and user-facing external URLs. Images and other external assets may remain remote. Backend, CMS, admin features, and new content are outside this migration. “Complete” means parity with this repository's snapshot, with source defects documented rather than silently reproduced or hidden.
 
-> **Scope update:** only 63 Vietnamese routes are now published, including 34 sample albums; see `README.md`. References below to 1,361 routes and translations describe the original migration.
+> **Scope update:** only 63 Vietnamese routes are now published, including 34 sample albums; see `README.md`. References below to 1,361 routes and translations describe the original migration. The source snapshot and extraction script were later removed.
 
 ## 1. Inventory and Content Model
 

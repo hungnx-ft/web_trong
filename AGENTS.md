@@ -2,11 +2,11 @@
 
 ## Project Structure & Module Organization
 
-`FE/` is the Nuxt and Vue 3 frontend. Its `app/` directory contains pages and client interactions; `content/` holds the route manifest and extracted page records; `public/` holds copied local assets; `scripts/` contains extraction and audit tools. The 1,361 legacy `index.html` pages at the repository root are the source snapshot. `assets/` contains the original theme files and `assets/snapshot.js`. Avoid changing copied WordPress plugin files for frontend behavior.
+`FE/` is the Nuxt and Vue 3 frontend. Its `app/` directory contains pages and client interactions; `content/` is the content source: the route manifest, page records, styles, and album data; `public/` holds local assets, the sitemap, and redirects; `scripts/` contains the audit and preview tools. `docs/colors.md` describes the theme colors. Avoid changing copied WordPress plugin files for frontend behavior.
 
 ## Build, Test, and Development Commands
 
-From `FE/`, run `npm ci` to install pinned dependencies and `npm run dev` to serve Nuxt. Run `npm run generate` to prerender the site into `.output/public/`, then `npm run preview` to inspect it. Run `npm run extract` only after changing source pages; it regenerates `content/`, copied assets, and the sitemap. `npm run audit` compares generated routes and links with the source snapshot.
+From `FE/`, run `npm ci` to install pinned dependencies and `npm run dev` to serve Nuxt. Run `npm run generate` to prerender the site into `.output/public/`, then `npm run preview` to inspect it. `npm run audit` checks that every route is generated and that local links resolve.
 
 ## Coding Style & Naming Conventions
 
@@ -14,7 +14,7 @@ Use Vue single-file components and TypeScript for new frontend behavior. Keep br
 
 ## Testing Guidelines
 
-Run `npm run typecheck`, `npm run lint`, `npm test`, `npm run generate`, `npm run audit`, and `npm run e2e` after frontend changes. Install Playwright browsers with `npx playwright install chromium webkit` before the first E2E run. The Node suite checks route records; the audit covers all 63 generated pages, local links, and external destinations. E2E tests exercise navigation, search, theme switching, albums, and galleries on desktop and mobile.
+Run `npm run typecheck`, `npm run lint`, `npm test`, `npm run generate`, `npm run audit`, and `npm run e2e` after frontend changes. Install Playwright browsers with `npx playwright install chromium webkit` before the first E2E run. The Node suite checks route records; the audit covers all 63 generated pages and their local links. E2E tests exercise navigation, search, theme switching, albums, and galleries on desktop and mobile.
 
 ## Commit & Pull Request Guidelines
 
