@@ -1,0 +1,98 @@
+[
+  {
+    "slug": "tet",
+    "name": "TẾT",
+    "label": "Holiday"
+  },
+  {
+    "slug": "beauty",
+    "name": "BEAUTY",
+    "label": "Beauty"
+  },
+  {
+    "slug": "giang-sinh",
+    "name": "GIÁNG SINH",
+    "label": "Winter"
+  },
+  {
+    "slug": "new-concept",
+    "name": "NEW CONCEPT",
+    "label": "New Concept"
+  },
+  {
+    "slug": "sexy",
+    "name": "SEXY",
+    "label": "Sexy"
+  },
+  {
+    "slug": "muse",
+    "name": "MUSE",
+    "label": "Muse"
+  },
+  {
+    "slug": "portrait",
+    "name": "PORTRAIT",
+    "label": "Portrait"
+  },
+  {
+    "slug": "viral",
+    "name": "Viral",
+    "label": "Viral"
+  },
+  {
+    "slug": "kols",
+    "name": "KOLS",
+    "label": "KOLs"
+  },
+  {
+    "slug": "birthday",
+    "name": "BIRTHDAY",
+    "label": "Birthday"
+  },
+  {
+    "slug": "trending",
+    "name": "TRENDING",
+    "label": "Trending"
+  },
+  {
+    "slug": "pregnancy",
+    "name": "PREGNANCY",
+    "label": "Pregnancy"
+  },
+  {
+    "slug": "business",
+    "name": "BUSINESS",
+    "label": "Business"
+  },
+  {
+    "slug": "couple",
+    "name": "COUPLE",
+    "label": "Couple"
+  },
+  {
+    "slug": "family",
+    "name": "FAMILY",
+    "label": "Family"
+  },
+  {
+    "slug": "bw",
+    "name": "B&W",
+    "label": "B&W"
+  },
+  {
+    "slug": "wedding",
+    "name": "WEDDING",
+    "label": "Wedding"
+  },
+  {
+    "slug": "men",
+    "name": "MEN",
+    "label": "Men"
+  },
+  {
+    "slug": "season",
+    "name": "SEASON",
+    "label": "Season",
+    "hidden": true
+  }
+]

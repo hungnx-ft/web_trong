@@ -1,0 +1,81 @@
+{
+  "title": "Lan Ngọc",
+  "date": "2022-12-22T09:09:59",
+  "categories": [
+    "bw"
+  ],
+  "cover": {
+    "src": "https://chaunguyenjrstudio.com/wp-content/uploads/2022/12/nggallery_import/Chou-395-768x1152.jpg",
+    "srcset": "https://chaunguyenjrstudio.com/wp-content/uploads/2022/12/nggallery_import/Chou-395-768x1152.jpg 768w, https://chaunguyenjrstudio.com/wp-content/uploads/2022/12/nggallery_import/Chou-395-100x150.jpg 100w, https://chaunguyenjrstudio.com/wp-content/uploads/2022/12/nggallery_import/Chou-395-200x300.jpg 200w, https://chaunguyenjrstudio.com/wp-content/uploads/2022/12/nggallery_import/Chou-395-683x1024.jpg 683w, https://chaunguyenjrstudio.com/wp-content/uploads/2022/12/nggallery_import/Chou-395.jpg 600w",
+    "width": 768,
+    "height": 1152
+  },
+  "images": [
+    {
+      "src": "https://chaunguyenjrstudio.com/wp-content/gallery/lanngoc-3/Chou-327.jpg",
+      "thumb": "https://chaunguyenjrstudio.com/wp-content/gallery/lanngoc-3/cache/Chou-327.jpg-nggid041218-ngg0dyn-500x500x100-00f0w010c010r110f110r010t010.jpg?t=1715241781",
+      "width": 333,
+      "height": 500
+    },
+    {
+      "src": "https://chaunguyenjrstudio.com/wp-content/gallery/lanngoc-3/Chou-342.jpg",
+      "thumb": "https://chaunguyenjrstudio.com/wp-content/gallery/lanngoc-3/cache/Chou-342.jpg-nggid041219-ngg0dyn-500x500x100-00f0w010c010r110f110r010t010.jpg?t=1715241766",
+      "width": 333,
+      "height": 500
+    },
+    {
+      "src": "https://chaunguyenjrstudio.com/wp-content/gallery/lanngoc-3/Chou-345.jpg",
+      "thumb": "https://chaunguyenjrstudio.com/wp-content/gallery/lanngoc-3/cache/Chou-345.jpg-nggid041220-ngg0dyn-500x500x100-00f0w010c010r110f110r010t010.jpg?t=1715241755",
+      "width": 333,
+      "height": 500
+    },
+    {
+      "src": "https://chaunguyenjrstudio.com/wp-content/gallery/lanngoc-3/Chou-377.jpg",
+      "thumb": "https://chaunguyenjrstudio.com/wp-content/gallery/lanngoc-3/cache/Chou-377.jpg-nggid041221-ngg0dyn-500x500x100-00f0w010c010r110f110r010t010.jpg?t=1715241776",
+      "width": 333,
+      "height": 500
+    },
+    {
+      "src": "https://chaunguyenjrstudio.com/wp-content/gallery/lanngoc-3/Chou-387.jpg",
+      "thumb": "https://chaunguyenjrstudio.com/wp-content/gallery/lanngoc-3/cache/Chou-387.jpg-nggid041222-ngg0dyn-500x500x100-00f0w010c010r110f110r010t010.jpg?t=1715241792",
+      "width": 333,
+      "height": 500
+    },
+    {
+      "src": "https://chaunguyenjrstudio.com/wp-content/gallery/lanngoc-3/Chou-395.jpg",
+      "thumb": "https://chaunguyenjrstudio.com/wp-content/gallery/lanngoc-3/cache/Chou-395.jpg-nggid041223-ngg0dyn-500x500x100-00f0w010c010r110f110r010t010.jpg?t=1715241771",
+      "width": 333,
+      "height": 500
+    },
+    {
+      "src": "https://chaunguyenjrstudio.com/wp-content/gallery/lanngoc-3/Chou-403.jpg",
+      "thumb": "https://chaunguyenjrstudio.com/wp-content/gallery/lanngoc-3/cache/Chou-403.jpg-nggid041224-ngg0dyn-500x500x100-00f0w010c010r110f110r010t010.jpg?t=1715241761",
+      "width": 333,
+      "height": 500
+    },
+    {
+      "src": "https://chaunguyenjrstudio.com/wp-content/gallery/lanngoc-3/Chou-425.jpg",
+      "thumb": "https://chaunguyenjrstudio.com/wp-content/gallery/lanngoc-3/cache/Chou-425.jpg-nggid041225-ngg0dyn-500x500x100-00f0w010c010r110f110r010t010.jpg?t=1715241750",
+      "width": 333,
+      "height": 500
+    },
+    {
+      "src": "https://chaunguyenjrstudio.com/wp-content/gallery/lanngoc-3/Chou-446.jpg",
+      "thumb": "https://chaunguyenjrstudio.com/wp-content/gallery/lanngoc-3/cache/Chou-446.jpg-nggid041226-ngg0dyn-500x500x100-00f0w010c010r110f110r010t010.jpg?t=1715241787",
+      "width": 333,
+      "height": 500
+    },
+    {
+      "src": "https://chaunguyenjrstudio.com/wp-content/gallery/lanngoc-3/Chou-461.jpg",
+      "thumb": "https://chaunguyenjrstudio.com/wp-content/gallery/lanngoc-3/cache/Chou-461.jpg-nggid041227-ngg0dyn-500x500x100-00f0w010c010r110f110r010t010.jpg?t=1715241748",
+      "width": 333,
+      "height": 500
+    },
+    {
+      "src": "https://chaunguyenjrstudio.com/wp-content/gallery/lanngoc-3/Chou-471.jpg",
+      "thumb": "https://chaunguyenjrstudio.com/wp-content/gallery/lanngoc-3/cache/Chou-471.jpg-nggid041228-ngg0dyn-500x500x100-00f0w010c010r110f110r010t010.jpg?t=1715241796",
+      "width": 333,
+      "height": 500
+    }
+  ]
+}
