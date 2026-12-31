@@ -1,7 +1,7 @@
 # Remaining Work
 
 - **Images:** Page images, responsive `srcset` variants, and gallery originals still load from `chaunguyenjrstudio.com`. Select the images that must work offline, download those files, and update their references. Some older gallery URLs are unavailable on the source site.
-- **Search:** Suggestions search album titles locally, but pressing Enter still submits to the live WordPress site. Build a results page before changing the form action.
+- **Booking photo:** The booking section background is a placeholder taken from the hero slides. Replace it when the studio supplies a photo.
 
 Facebook, TikTok, Zalo, Messenger, and phone links are intentional external actions.
 

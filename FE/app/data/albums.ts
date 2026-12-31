@@ -61,7 +61,7 @@ export function categoryTiles() {
   })
 }
 
-export function searchAlbums(query: string, limit = 8) {
+export function searchAlbums(query: string) {
   const text = query.toLocaleLowerCase('vi')
-  return albums.filter(album => album.title.toLocaleLowerCase('vi').includes(text)).slice(0, limit)
+  return albums.filter(album => album.title.toLocaleLowerCase('vi').includes(text))
 }

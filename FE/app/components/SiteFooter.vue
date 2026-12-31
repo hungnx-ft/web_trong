@@ -1,6 +1,6 @@
 <template>
   <footer class="cnjr-footer">
-    <div class="wrap flow">
+    <div class="wrap">
       <div class="fcols stg">
         <div class="flow">
           <a class="brand" href="/">

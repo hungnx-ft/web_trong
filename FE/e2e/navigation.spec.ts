@@ -30,7 +30,6 @@ test('direct deep links and missing routes', async ({ page }) => {
 test('external destinations remain unchanged', async ({ page }) => {
   await openPage(page, '/')
   await expect(page.locator('a[href="https://zalo.me/0948190585"]').first()).toHaveAttribute('href', 'https://zalo.me/0948190585')
-  await expect(page.locator('.cnjr-search form')).toHaveAttribute('action', 'https://chaunguyenjrstudio.com/')
 })
 
 test('responsive menu opens, scrolls, closes, and follows a category', async ({ page }, testInfo) => {

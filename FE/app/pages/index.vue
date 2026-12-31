@@ -137,7 +137,6 @@ useSeoMeta({
             <a class="btn" href="https://www.tiktok.com/@tiemanhchaunguyenjr" target="_blank" rel="noopener">Theo dõi</a>
           </div>
         </SectionHead>
-        <p class="cnjr-empty">Chưa có video. Dán link TikTok trong <em>Cài đặt → Trang chủ CNJR</em>.</p>
       </div>
     </section>
 
@@ -158,6 +157,8 @@ useSeoMeta({
     </section>
 
     <section id="book" class="band">
+      <!-- Placeholder photo until the studio supplies one. -->
+      <div class="bgimg" style="background-image:url(https://chaunguyenjrstudio.com/wp-content/uploads/2026/03/dbcb125a17c0999ec0d1-1536x768.jpg)" />
       <div class="wrap">
         <div class="in rv l">
           <span class="eyebrow">Đặt lịch</span>

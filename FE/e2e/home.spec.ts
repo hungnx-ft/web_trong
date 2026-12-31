@@ -48,6 +48,9 @@ test('quick search returns albums and handles no results', async ({ page }) => {
   await search.locator('input[type="search"]').fill('Khánh Ly')
   await expect(search.locator('.sres a.card').first()).toBeVisible()
   await expect(search.locator('.sres a.card').first()).toHaveAttribute('href', /^\/album\//)
+  await search.locator('input[type="search"]').press('Enter')
+  await expect(page).toHaveURL(/127\.0\.0\.1:\d+\/$/)
+  await expect(search.locator('.sres a.card').first()).toBeVisible()
 
   await search.locator('input[type="search"]').fill('zzzz-no-album-12345')
   await expect(search.locator('.sres')).toContainText('Không tìm thấy album nào.')

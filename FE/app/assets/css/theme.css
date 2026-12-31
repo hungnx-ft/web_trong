@@ -48,7 +48,6 @@ button{font:inherit}
 .btn.solid{background:var(--accent);color:var(--accent-ink)}
 .btn.solid:hover{background:var(--accent2)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.cnjr-empty{color:var(--muted);border:1px dashed var(--line2);padding:20px;border-radius:4px}
 
 /* ---------- preloader ---------- */
 .cnjr-ld{position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:22px;background:var(--bg);transition:opacity .6s ease,visibility .6s}
@@ -315,6 +314,9 @@ body.search-open{overflow:hidden}
 
 /* ---------- booking band ---------- */
 .band{position:relative;overflow:hidden;background:#0f0e0d;color:#f4eee4}
+.band .bgimg{position:absolute;inset:0;background-size:cover;background-position:center 30%}
+/* a dark veil keeps the copy readable over the photo */
+.band .bgimg::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,14,13,.78) 0%,rgba(15,14,13,.6) 34%,rgba(15,14,13,.18) 52%,rgba(15,14,13,.06) 100%)}
 .band .wrap{position:relative;padding-block:clamp(70px,10vw,130px)}
 .band .in{max-width:46%}
 .band .eyebrow{color:#e6c992}.band .eyebrow::before{background:#e6c992}
@@ -422,6 +424,8 @@ html[data-theme="light"] .tk{background:radial-gradient(circle,color-mix(in srgb
   .fcols{grid-template-columns:1fr 1fr}
   .tabs{flex-wrap:wrap;gap:5px}.tabs button{white-space:nowrap;padding:8px 13px;font-size:11px;letter-spacing:.1em}
   .band{min-height:560px;display:flex;align-items:flex-end}
+  .band .bgimg{background-position:90% 20%}
+  .band .bgimg::before{background:linear-gradient(180deg,rgba(15,14,13,.15) 0%,rgba(15,14,13,.45) 40%,rgba(15,14,13,.9) 72%,#0f0e0d 100%)}
   .band .wrap{padding-block:260px 52px;width:100%}.band .in{max-width:100%}
 }
 @media (max-width:600px){
@@ -489,7 +493,6 @@ html[data-theme="light"] .tk{background:radial-gradient(circle,color-mix(in srgb
   .cnjr-mq,.strip{overflow-x:auto}.mq-track,.strip-track{width:auto;animation:none}
 }
 
-.cnjr-main>.wrap{padding-inline:0}
 .archive-grid .card h3{margin-bottom:0}
 /* children sit edge to edge; keep this after the component rules it resets */
 .flow>*{margin-block:0}

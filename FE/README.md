@@ -58,6 +58,6 @@ Other text lives in the page components under `app/`. The original WordPress sna
 - `app/assets/css/theme.css` contains all site styles.
 - `scripts/` contains the audit and the local preview server.
 
-Deploy `.output/public/` to a static host that serves directory `index.html` files and returns the generated `404.html` for unknown paths. Images, fonts, social destinations, and the search form still use external URLs.
+Deploy `.output/public/` to a static host that serves directory `index.html` files and returns the generated `404.html` for unknown paths. Images, fonts, and social destinations still use external URLs.
 
 The `audit` command checks that every album and category page is generated and that local links resolve.

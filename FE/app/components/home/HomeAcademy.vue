@@ -51,7 +51,7 @@ const perks = [
 
 <template>
   <section id="academy" class="sec academy">
-    <div class="wrap flow">
+    <div class="wrap">
       <SectionHead eyebrow="Châu Nguyễn Academy" title="Học nhiếp ảnh cùng Châu Nguyễn Jr">
         <div class="ac-quote rv d2">
           <p>“Tôi không chỉ dạy bạn cách chụp một tấm ảnh đẹp, tôi còn dạy bạn cách vận hành một sự nghiệp nhiếp ảnh bền vững.”</p>

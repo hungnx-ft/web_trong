@@ -57,12 +57,12 @@ onBeforeUnmount(() => {
   <Teleport to="body">
     <div class="cnjr-search" :class="{ on: active }" :hidden="!visible" @click.self="close">
       <div class="sbox">
-        <form role="search" method="get" action="https://chaunguyenjrstudio.com/">
+        <form role="search" @submit.prevent="input?.blur()">
           <svg class="ic" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="M20 20l-4.2-4.2" /></svg>
-          <input ref="input" v-model="query" type="search" name="s" autocomplete="off" placeholder="Tìm album, tên khách, concept…" aria-label="Tìm kiếm">
+          <input ref="input" v-model="query" type="search" autocomplete="off" placeholder="Tìm album, tên khách, concept…" aria-label="Tìm kiếm">
           <button type="button" class="sclose" aria-label="Đóng" @click="close">✕</button>
         </form>
-        <p class="shint">Gõ để tìm, Enter để xem tất cả kết quả</p>
+        <p class="shint">Gõ tên album để tìm</p>
         <div class="sres" aria-live="polite">
           <template v-if="results">
             <AlbumCard v-for="album in results" :key="album.slug" :album="album" show-category />
