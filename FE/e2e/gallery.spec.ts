@@ -1,8 +1,8 @@
 import { expect, openPage, test } from './support'
 
 test('gallery lightbox supports next, previous, and Escape', async ({ page }) => {
-  await openPage(page, '/new-concept/elly-tran/')
-  const thumbnails = page.locator('.ngg-gallery-thumbnail img')
+  await openPage(page, '/album/elly-tran/')
+  const thumbnails = page.locator('.cnjr-gal img')
   expect(await thumbnails.count()).toBeGreaterThan(1)
   await thumbnails.first().click()
   const lightbox = page.locator('.cnjr-lb.on')
@@ -20,7 +20,7 @@ test('gallery lightbox supports next, previous, and Escape', async ({ page }) =>
 test('representative pages raise no client exceptions', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
-  for (const route of ['/', '/albums/', '/category/new-concept/', '/new-concept/elly-tran/']) {
+  for (const route of ['/', '/albums/', '/category/new-concept/', '/album/elly-tran/']) {
     await openPage(page, route)
   }
   expect(errors).toEqual([])

@@ -23,8 +23,7 @@ export { expect }
 
 export async function openPage(page: Page, path: string) {
   await page.goto(path, { waitUntil: 'domcontentloaded' })
-  await expect(page.locator('#snapshot-root')).toBeVisible()
-  await expect(page.locator('.cnjr-nav .has-child > button')).toHaveAttribute('aria-controls', 'cnjr-album-submenu')
-  const loader = page.locator('.cnjr-ld')
-  if (await loader.count()) await loader.waitFor({ state: 'hidden' })
+  await expect(page.locator('main')).toBeVisible()
+  // The loader hides only after hydration, so controls are ready once it is gone.
+  await page.locator('.cnjr-ld').waitFor({ state: 'hidden' })
 }

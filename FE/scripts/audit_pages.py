@@ -32,8 +32,19 @@ class LocalLinks(HTMLParser):
                     self.paths[unquote(urlsplit(item).path)] += 1
 
 
+def expected_routes():
+    """Every page the content must produce; later listing pages are covered by the link check."""
+    content = FE / "content"
+    categories = json.loads((content / "categories.json").read_text())
+    return [
+        "/", "/albums/", "/bang-gia/",
+        *(f"/category/{category['slug']}/" for category in categories),
+        *(f"/album/{path.stem}/" for path in sorted((content / "albums").glob("*.json"))),
+    ]
+
+
 def main():
-    routes = json.loads((FE / "content" / "routes.json").read_text())
+    routes = expected_routes()
     missing = []
     broken = Counter()
     for route in routes:

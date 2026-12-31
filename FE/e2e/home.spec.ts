@@ -7,12 +7,12 @@ test('home navigation, hero, and album filter', async ({ page }) => {
 
   const slide = page.locator('.cnjr-hero .hnav .no')
   await expect(slide).toHaveText('01')
-  await page.locator('.cnjr-hero .hnav button[data-dir="1"]').click()
+  await page.locator('.cnjr-hero .hnav').getByRole('button', { name: 'Slide sau' }).click()
   await expect(slide).toHaveText('02')
 
-  const grid = page.locator('.cnjr-albums [data-grid]')
+  const grid = page.locator('.cnjr-albums .grid')
   const firstAlbum = grid.locator('a.card').first()
-  await expect(firstAlbum).toHaveAttribute('href', /\/.+\/$/)
+  await expect(firstAlbum).toHaveAttribute('href', /^\/album\/.+\/$/)
   const initialHref = await firstAlbum.getAttribute('href')
   await page.locator('.cnjr-albums .tabs button[data-tab="beauty"]').click()
   await expect(page.locator('.cnjr-albums .tabs button[data-tab="beauty"]')).toHaveClass(/\bon\b/)
@@ -47,7 +47,7 @@ test('quick search returns albums and handles no results', async ({ page }) => {
   await expect(search).toBeVisible()
   await search.locator('input[type="search"]').fill('Khánh Ly')
   await expect(search.locator('.sres a.card').first()).toBeVisible()
-  await expect(search.locator('.sres a.card').first()).toHaveAttribute('href', /^\//)
+  await expect(search.locator('.sres a.card').first()).toHaveAttribute('href', /^\/album\//)
 
   await search.locator('input[type="search"]').fill('zzzz-no-album-12345')
   await expect(search.locator('.sres')).toContainText('Không tìm thấy album nào.')
@@ -58,5 +58,5 @@ test('quick search returns albums and handles no results', async ({ page }) => {
   await expect(search).toBeVisible()
   await search.locator('input[type="search"]').fill('Khánh Ly')
   await search.locator('.sres a.card').first().click()
-  await expect(page).toHaveURL(/\/[^/]+\/[^/]+\/$/)
+  await expect(page).toHaveURL(/\/album\/[^/]+\/$/)
 })

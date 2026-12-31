@@ -27,6 +27,7 @@ test('every album is complete and uses known categories', () => {
   for (const album of albums) {
     assert.match(album.file, /^[a-z0-9-]+\.json$/)
     assert.ok(album.title?.trim(), `missing title: ${album.file}`)
+    assert.match(album.date ?? '', /^\d{4}-\d{2}-\d{2}/, `invalid date: ${album.file}`)
     assert.ok(!Number.isNaN(Date.parse(album.date)), `invalid date: ${album.file}`)
     assert.ok(album.categories?.length, `no category: ${album.file}`)
     for (const category of album.categories) assert.ok(known.has(category), `unknown category ${category}: ${album.file}`)
