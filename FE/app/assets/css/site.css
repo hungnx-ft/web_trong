@@ -5,6 +5,12 @@
   }
 }
 
+/* WordPress layout styles reset the theme's pager margin and gap. */
+nav.pager.wp-block-query-pagination {
+  gap: 18px;
+  margin-top: 40px;
+}
+
 @media (max-width: 1200px) {
   .cnjr-nav .wp-block-navigation__responsive-container.is-menu-open {
     box-sizing: border-box;
