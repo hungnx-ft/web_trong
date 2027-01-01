@@ -2,7 +2,7 @@
  * Album summaries, newest first. Import this module dynamically so that only
  * pages that need it in the browser (search) download it.
  */
-import { visibleCategories } from './categories'
+import { categories, visibleCategories } from './categories'
 
 export type Picture = { src: string, srcset?: string, thumb?: string, width?: number, height?: number }
 export type Album = { slug: string, title: string, date: string, categories: string[], cover: Picture }
@@ -61,7 +61,16 @@ export function categoryTiles() {
   })
 }
 
+/** Lowercase without Vietnamese accents, so "ngoc" finds "Ngọc". */
+const fold = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replaceAll('đ', 'd')
+
+/** Albums whose title contains the query, then albums in a category with a word starting with it. */
 export function searchAlbums(query: string) {
-  const text = query.toLocaleLowerCase('vi')
-  return albums.filter(album => album.title.toLocaleLowerCase('vi').includes(text))
+  const text = fold(query.trim())
+  const inTitle = albums.filter(album => fold(album.title).includes(text))
+  const groups = categories
+    .filter(({ name, label }) => ` ${fold(name)} ${fold(label)}`.includes(` ${text}`))
+    .map(category => category.slug)
+  const inCategory = albums.filter(album => !inTitle.includes(album) && album.categories.some(slug => groups.includes(slug)))
+  return [...inTitle, ...inCategory]
 }

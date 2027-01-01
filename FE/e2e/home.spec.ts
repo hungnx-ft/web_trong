@@ -63,3 +63,18 @@ test('quick search returns albums and handles no results', async ({ page }) => {
   await search.locator('.sres a.card').first().click()
   await expect(page).toHaveURL(/\/album\/[^/]+\/$/)
 })
+
+test('search ignores accents and finds albums by category', async ({ page }) => {
+  await openPage(page, '/')
+  await page.locator('.cnjr-sbtn').click()
+  const input = page.locator('.cnjr-search input')
+  const titles = page.locator('.sres .card h3')
+  await input.fill('khánh ly')
+  await expect(titles).toHaveText(['Khánh Ly'])
+  await input.fill('KHANH LY')
+  await expect(titles).toHaveText(['Khánh Ly'])
+  await input.fill('đỏ zzz')
+  await expect(titles).toHaveCount(0)
+  await input.fill('giang sinh')
+  await expect(titles).toHaveCount(2)
+})

@@ -71,3 +71,25 @@ test('desktop navigation exposes the album page', async ({ page }, testInfo) => 
   await page.locator('.cnjr-nav').getByRole('link', { name: 'Album', exact: true }).click()
   await expect(page).toHaveURL(/\/albums\/$/)
 })
+
+test('header stays at the top while scrolling', async ({ page }) => {
+  await openPage(page, '/category/new-concept/')
+  await page.evaluate(() => window.scrollTo({ top: 1000, behavior: 'instant' }))
+  await expect.poll(() => page.locator('.cnjr-header').evaluate(header => header.getBoundingClientRect().top)).toBe(0)
+  await expect(page.locator('.cnjr-sbtn')).toBeInViewport()
+})
+
+test('every page type has one main heading', async ({ page }) => {
+  for (const route of ['/', '/albums/', '/category/sexy/', '/album/elly-tran/', '/bang-gia/']) {
+    await openPage(page, route)
+    await expect(page.locator('h1')).toHaveCount(1)
+  }
+})
+
+test('price list is reachable from the menu', async ({ page }, testInfo) => {
+  await openPage(page, '/')
+  if (testInfo.project.name.startsWith('mobile')) await page.getByRole('button', { name: 'Mở menu' }).click()
+  await page.locator('.cnjr-nav').getByRole('link', { name: 'Bảng giá' }).click()
+  await expect(page).toHaveURL(/\/bang-gia\/$/)
+  await expect(page.getByRole('heading', { level: 1, name: 'Bảng giá' })).toBeVisible()
+})

@@ -4,6 +4,7 @@ import { visibleCategories } from '../data/categories'
 const links = [
   { label: 'Về chúng tôi', href: '/#about' },
   { label: 'Concept', href: '/#services' },
+  { label: 'Bảng giá', href: '/bang-gia/' },
   { label: 'Academy', href: '/#academy' },
   { label: 'Feedback', href: '/#feedback' },
   { label: 'Hậu trường', href: '/#tiktok' },

@@ -25,7 +25,7 @@ html[data-theme="light"]{
 
 /* ---------- base ---------- */
 *,*::before,*::after{box-sizing:border-box}
-html{scroll-behavior:smooth;-webkit-text-size-adjust:100%;overflow-x:hidden}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--bg);color:var(--text);font:400 15px/1.65 var(--body);-webkit-font-smoothing:antialiased;transition:background .35s,color .35s;overflow-x:hidden}
 img{max-width:100%;height:auto;display:block}
 a{color:inherit;text-decoration:none}a:hover{color:var(--accent)}
@@ -67,9 +67,9 @@ button{font:inherit}
 .cnjr-topbar b{color:var(--text);font-weight:500}
 .cnjr-topbar .soc{display:flex;gap:14px}
 .cnjr-topbar .soc a{color:var(--text)}.cnjr-topbar .soc a:hover{color:var(--accent)}
-/* the 35px top bar scrolls away, the header sticks */
-.site-header{position:sticky;top:-35px;z-index:50}
-.cnjr-header{background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+/* the top bar scrolls away, the header sticks */
+.site-header{display:contents}
+.cnjr-header{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
 .cnjr-header .hdr{display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:74px;flex-wrap:nowrap;width:min(1560px,100%)}
 .cnjr-header .cnjr-nav{flex:1 1 auto;min-width:0;display:flex;justify-content:center}
 .cnjr-header .brand{flex:none}
@@ -104,8 +104,7 @@ body.menu-open{overflow:hidden}
 
 @media (max-width:1200px){
   /* backdrop-filter would trap the fixed panel inside the header – use a solid header on small screens */
-  .cnjr-header{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg)}
-  .site-header{z-index:70}
+  .cnjr-header{backdrop-filter:none;-webkit-backdrop-filter:none;background:var(--bg);z-index:70}
   .cnjr-nav .nav-open{display:block;border:1px solid var(--line2);border-radius:4px;padding:8px}
   .nav-panel{display:none}
   .nav-panel.is-open{display:block;position:fixed;inset:0;height:100dvh;padding:72px 24px 32px;background:var(--bg);overflow:hidden auto;overscroll-behavior:contain}
@@ -348,7 +347,6 @@ body.search-open{overflow:hidden}
 .single-head .eyebrow a{color:inherit}
 .single-head .meta-date{color:var(--muted);font-size:12.5px;letter-spacing:.06em;margin-top:10px}
 .page-body,.single-body{padding-block:32px 56px}
-.page-main>.page-body:first-child{padding-top:56px}
 .page-body>*,.single-body>*{max-width:100%}
 .related{border-top:1px solid var(--line);background:var(--bg2)}
 .screen-reader-text{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
@@ -502,7 +500,7 @@ html[data-theme="light"] .tk{background:radial-gradient(circle,color-mix(in srgb
 .price-list{display:grid;grid-template-columns:repeat(3,1fr)}
 .price-list img{width:100%}
 .page-body section+section{margin-top:22.5px}
-.page-body h3{font-size:clamp(20px,1.9vw,22px);margin-bottom:0}
+.page-body h2{line-height:1.36;font-size:clamp(20px,1.9vw,22px);margin-bottom:0}
 @media (max-width:781px){.price-list{grid-template-columns:1fr}}
 
 /* the header overflows before its 1200px menu breakpoint */

@@ -11,9 +11,12 @@ useSeoMeta({
 
 <template>
   <main id="content" class="cnjr-main page-main">
+    <div class="wrap single-head">
+      <h1 class="h2">Bảng giá</h1>
+    </div>
     <div class="wrap page-body">
       <section v-for="(group, index) in groups" :key="group.title">
-        <h3>{{ group.title }}</h3>
+        <h2>{{ group.title }}</h2>
         <div class="price-list">
           <img
             v-for="(image, number) in group.images"

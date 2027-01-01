@@ -62,7 +62,7 @@ onBeforeUnmount(() => {
           <input ref="input" v-model="query" type="search" autocomplete="off" placeholder="Tìm album, tên khách, concept…" aria-label="Tìm kiếm">
           <button type="button" class="sclose" aria-label="Đóng" @click="close">✕</button>
         </form>
-        <p class="shint">Gõ tên album để tìm</p>
+        <p class="shint">Gõ tên album hoặc concept, có dấu hay không dấu đều được</p>
         <div class="sres" aria-live="polite">
           <template v-if="results">
             <AlbumCard v-for="album in results" :key="album.slug" :album="album" show-category />
